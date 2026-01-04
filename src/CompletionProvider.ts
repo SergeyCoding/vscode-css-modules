@@ -15,8 +15,13 @@ import {
   createBracketCompletionItem,
 } from "./utils";
 import { findImportModule, resolveImportPath } from "./utils/path";
-import { AliasFromUserOptions, ExtensionOptions } from "./options";
+import {
+  AliasFromUserOptions,
+  ExtensionOptions,
+  UseAutocomplete,
+} from "./options";
 import { getRealPathAlias } from "./path-alias";
+import { ChannelLog } from "./ChannelLog";
 
 // check if current character or last character is .
 // or if current character is " or ' after a [
@@ -52,6 +57,7 @@ function getWords(line: string, position: Position): string {
 export class CSSModuleCompletionProvider implements CompletionItemProvider {
   _classTransformer = null;
   pathAliasOptions: AliasFromUserOptions;
+  useAutocomplete: UseAutocomplete;
 
   constructor(options: ExtensionOptions) {
     switch (options.camelCase) {
@@ -66,12 +72,23 @@ export class CSSModuleCompletionProvider implements CompletionItemProvider {
     }
 
     this.pathAliasOptions = options.pathAlias;
+    this.useAutocomplete = options.useAutocomplete;
+    console.log("options", options);
   }
 
   async provideCompletionItems(
     document: TextDocument,
     position: Position
   ): Promise<CompletionItem[]> {
+    const clog = ChannelLog.getChannel();
+
+    clog.appendLine(`1-> ${this.useAutocomplete}`);
+    if (!this.useAutocomplete) {
+      clog.appendLine(`2-> ${this.useAutocomplete}`);
+      return Promise.resolve([]);
+    }
+    clog.appendLine(`3-> ${this.useAutocomplete}`);
+
     const currentLine = getCurrentLine(document, position);
     const currentDir = path.dirname(document.uri.fsPath);
 

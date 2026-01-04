@@ -1,9 +1,9 @@
 {
-    "name": "vscode-css-modules",
+    "name": "my-vscode-css-modules",
     "displayName": "CSS Modules",
     "description": "Visual Studio Code extension for CSS Modules",
-    "version": "0.5.4",
-    "publisher": "clinyong",
+    "version": "0.5.6006",
+    "publisher": "clinyong-fix",
     "engines": {
         "vscode": "^1.56.0"
     },
@@ -39,6 +39,12 @@
                     "type": "object",
                     "default": {},
                     "description": "Path alias for import module."
+                },
+                "cssModules.useAutocomplete": {
+                    "type": "boolean",
+                    "default": false,
+                    "scope": "window",
+                    "description": "Using autocomplete."
                 }
             }
         }
@@ -50,8 +56,7 @@
         "watch": "tsc -watch -p ./",
         "pretest": "yarn run compile && yarn run lint",
         "lint": "eslint src --ext ts",
-        "test": "node ./out/test/runTest.js",
-        "prepare": "husky install"
+        "test": "node ./out/test/runTest.js"
     },
     "devDependencies": {
         "@types/fs-extra": "^9.0.11",
