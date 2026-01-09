@@ -7,24 +7,52 @@ export type AliasFromUserOptions = Record<string, string>;
 export type AliasFromTsConfig = Record<string, string[]>;
 export type PathAlias = AliasFromUserOptions | AliasFromTsConfig;
 
-export interface ExtensionOptions {
-  camelCase: CamelCaseValues;
-  pathAlias: AliasFromUserOptions;
-  useAutocomplete: UseAutocomplete;
-}
+export class ExtensionOptions {
+  public camelCase: CamelCaseValues;
+  public pathAlias: AliasFromUserOptions;
+  public useAutocomplete: UseAutocomplete;
 
-export function readOptions(): ExtensionOptions {
-  const configuration = workspace.getConfiguration(EXT_NAME);
-  const camelCase = configuration.get<CamelCaseValues>("camelCase", false);
-  const pathAlias = configuration.get<AliasFromUserOptions>("pathAlias", {});
-  const useAutocomplete = configuration.get<UseAutocomplete>(
-    "useAutocomplete",
-    false
-  );
+  private static instance: ExtensionOptions;
 
-  return {
-    camelCase,
-    pathAlias,
-    useAutocomplete,
-  };
+  private constructor(
+    camelCase?: CamelCaseValues,
+    pathAlias?: AliasFromUserOptions,
+    useAutocomplete?: UseAutocomplete
+  ) {
+    this.camelCase = camelCase ?? false;
+    this.pathAlias = pathAlias ?? {};
+    this.useAutocomplete = useAutocomplete ?? false;
+  }
+
+  public static getInstance(): ExtensionOptions {
+    if (!ExtensionOptions.instance) {
+      ExtensionOptions.instance = new ExtensionOptions();
+    }
+    return ExtensionOptions.instance;
+  }
+
+  public read(): this {
+    const configuration = workspace.getConfiguration(EXT_NAME);
+    this.camelCase = configuration.get<CamelCaseValues>("camelCase", false);
+    this.pathAlias = configuration.get<AliasFromUserOptions>("pathAlias", {});
+    this.useAutocomplete = configuration.get<UseAutocomplete>("useAutocomplete", false);
+    return this;
+  }
+
+  // public update(updates: Partial<ExtensionOptions>): this {
+  //   Object.assign(this, updates);
+  //   return this;
+  // }
+
+  public toString(): string {
+    return JSON.stringify(
+      {
+        camelCase: this.camelCase,
+        pathAlias: this.pathAlias,
+        useAutocomplete: this.useAutocomplete,
+      },
+      null,
+      2
+    );
+  }
 }

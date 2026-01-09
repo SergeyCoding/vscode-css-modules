@@ -1,10 +1,4 @@
-import {
-  CompletionItemProvider,
-  TextDocument,
-  Position,
-  CompletionItem,
-  CompletionItemKind,
-} from "vscode";
+import { CompletionItemProvider, TextDocument, Position, CompletionItem, CompletionItemKind } from "vscode";
 import * as path from "path";
 import * as _ from "lodash";
 import {
@@ -15,11 +9,7 @@ import {
   createBracketCompletionItem,
 } from "./utils";
 import { findImportModule, resolveImportPath } from "./utils/path";
-import {
-  AliasFromUserOptions,
-  ExtensionOptions,
-  UseAutocomplete,
-} from "./options";
+import { AliasFromUserOptions, ExtensionOptions, UseAutocomplete } from "./options";
 import { getRealPathAlias } from "./path-alias";
 import { ChannelLog } from "./ChannelLog";
 
@@ -32,8 +22,7 @@ function isTrigger(line: string, position: Position): boolean {
     return true;
   }
 
-  const isBracketSyntax =
-    line[i - 1] === "[" && (line[i] === '"' || line[i] === "'");
+  const isBracketSyntax = line[i - 1] === "[" && (line[i] === '"' || line[i] === "'");
   if (isBracketSyntax) {
     return true;
   }
@@ -58,9 +47,14 @@ export class CSSModuleCompletionProvider implements CompletionItemProvider {
   _classTransformer = null;
   pathAliasOptions: AliasFromUserOptions;
   useAutocomplete: UseAutocomplete;
+  options: ExtensionOptions;
 
   constructor(options: ExtensionOptions) {
-    switch (options.camelCase) {
+    this.options = options;
+  }
+
+  private update() {
+    switch (this.options.camelCase) {
       case true:
         this._classTransformer = _.camelCase;
         break;
@@ -71,23 +65,18 @@ export class CSSModuleCompletionProvider implements CompletionItemProvider {
         break;
     }
 
-    this.pathAliasOptions = options.pathAlias;
-    this.useAutocomplete = options.useAutocomplete;
-    console.log("options", options);
+    this.pathAliasOptions = this.options.pathAlias;
+    this.useAutocomplete = this.options.useAutocomplete;
+    const clog = ChannelLog.getChannel();
+    clog.appendLine(`options: ${this.options}`);
   }
 
-  async provideCompletionItems(
-    document: TextDocument,
-    position: Position
-  ): Promise<CompletionItem[]> {
-    const clog = ChannelLog.getChannel();
+  async provideCompletionItems(document: TextDocument, position: Position): Promise<CompletionItem[]> {
+    this.update();
 
-    clog.appendLine(`1-> ${this.useAutocomplete}`);
     if (!this.useAutocomplete) {
-      clog.appendLine(`2-> ${this.useAutocomplete}`);
       return Promise.resolve([]);
     }
-    clog.appendLine(`3-> ${this.useAutocomplete}`);
 
     const currentLine = getCurrentLine(document, position);
     const currentDir = path.dirname(document.uri.fsPath);

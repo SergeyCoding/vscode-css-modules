@@ -2,9 +2,9 @@
 import { DocumentFilter, ExtensionContext, languages, workspace } from "vscode";
 import { CSSModuleCompletionProvider } from "./CompletionProvider";
 import { CSSModuleDefinitionProvider } from "./DefinitionProvider";
-import { readOptions } from "./options";
 import { subscribeToTsConfigChanges } from "./utils/ts-alias";
 import { ChannelLog } from "./ChannelLog";
+import { ExtensionOptions } from "./options";
 
 export function activate(context: ExtensionContext): void {
   const mode: DocumentFilter[] = [
@@ -14,22 +14,11 @@ export function activate(context: ExtensionContext): void {
     { language: "typescript", scheme: "file" },
     { language: "astro", scheme: "file" },
   ];
-  const options = readOptions();
+  const options = ExtensionOptions.getInstance();
   context.subscriptions.push(
-    languages.registerCompletionItemProvider(
-      mode,
-      new CSSModuleCompletionProvider(options),
-      ".",
-      '"',
-      "'"
-    )
+    languages.registerCompletionItemProvider(mode, new CSSModuleCompletionProvider(options), ".", '"', "'")
   );
-  context.subscriptions.push(
-    languages.registerDefinitionProvider(
-      mode,
-      new CSSModuleDefinitionProvider(options)
-    )
-  );
+  context.subscriptions.push(languages.registerDefinitionProvider(mode, new CSSModuleDefinitionProvider(options)));
 
   /**
    * Subscribe to the ts config changes
@@ -39,10 +28,10 @@ export function activate(context: ExtensionContext): void {
   context.subscriptions.push(
     workspace.onDidChangeConfiguration((e) => {
       if (e.affectsConfiguration("cssModules.useAutocomplete")) {
-        const a = workspace
-          .getConfiguration("cssModules")
-          .get("useAutocomplete", false);
-        ChannelLog.getChannel().appendLine(`read config: ${a}`);
+        // const a = workspace.getConfiguration("cssModules").get("useAutocomplete", false);
+        // ChannelLog.getChannel().appendLine(`read config: ${a}`);
+        options.read();
+        ChannelLog.getChannel().appendLine(`options read: ${options}`);
       }
     })
   );

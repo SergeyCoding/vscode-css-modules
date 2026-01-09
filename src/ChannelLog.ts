@@ -5,7 +5,7 @@ export class ChannelLog {
 
   static getChannel(): OutputChannel {
     if (!this.outputChannel) {
-      this.outputChannel = window.createOutputChannel("my-vscode-css-modules");
+      this.outputChannel = window.createOutputChannel("vscode-css-modules-fix");
     }
     return this.outputChannel;
   }
